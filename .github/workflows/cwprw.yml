@@ -1,0 +1,21 @@
+name: cwprw
+on:
+  workflow_dispatch:
+    inputs:
+      pr: {required: true}
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ inputs.pr }}
+    steps:
+      - run: |
+          set -x
+          gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --disable-auto; echo "exit=$?"
+          gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest
+          out=$(gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --disable-auto 2>&1); echo "exit2=$? out2=$out"
